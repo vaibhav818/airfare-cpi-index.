@@ -1,0 +1,31 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+
+# Database Local Storage & Binary Journals
+data/mongodb/
+data/
+db.sqlite3
+db.sqlite3-journal
+
+# Environment & Secrets
+.env
+venv/
+env/
+.venv/
+
+# Internal Course Submissions & Report Documents (Kept Local)
+report.docx
+PROJECT_REPORT.md
+VIVA_GUIDE.md
+generate_final_report.py
+update_github_link.py
+sync_exact_repo_url.py
+*.tmp
+*.bak
+
+# Operating System files
+.DS_Store
+Thumbs.db
