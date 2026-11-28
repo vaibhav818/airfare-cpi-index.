@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+
+{% block title %}Macroeconomic Overview | IndiAFI{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-block d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+        <h1 class="page-headline">Real-Time Airfare Price Index &amp; Inflation Nowcast</h1>
+        <p class="page-subheadline">
+            Automated high-frequency web scraping of airline reservation portals and OTAs augmenting India's official Consumer Price Index (Transport Sub-Index) across top domestic corridors.
+        </p>
+    </div>
+    <div>
+        <span class="swiss-badge mint">
+            <span class="live-dot" style="width: 6px; height: 6px;"></span>
+            <span>Real-Time Stream Active</span>
+        </span>
+    </div>
+</div>
+
+<!-- Institutional KPI Cards Ribbon -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Airfare Index (AFI) -->
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Airfare Index (AFI)</span>
+                    <span class="metric-icon-bubble cobalt">
+                        <i class="fa-solid fa-plane-departure"></i>
+                    </span>
+                </div>
+                <div class="metric-figure tnum">
+                    {{ index_data.recommended_afi }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge cobalt">Laspeyres Base 100</span>
+                    <span>DGCA Traffic Weighted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Official MoSPI CPI -->
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Official MoSPI CPI</span>
+                    <span class="metric-icon-bubble slate">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </span>
+                </div>
+                <div class="metric-figure tnum text-secondary">
+                    {{ index_data.official_cpi_transport }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge slate">Transport Group</span>
+                    <span>30&ndash;45 Day Statistical Lag</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Augmented CPI Transport Nowcast -->
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Augmented CPI Nowcast</span>
+                    <span class="metric-icon-bubble mint">
+                        <i class="fa-solid fa-bolt"></i>
+                    </span>
+                </div>
+                <div class="metric-figure tnum" style="color: #15803D;">
+                    {{ index_data.augmented_cpi_transport }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge mint">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                        <span>+{{ index_data.cpi_augmentation_delta }} Spread</span>
+                    </span>
+                    <span>Nowcast Synthesis</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Information Gap Spread -->
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Information Gap</span>
+                    <span class="metric-icon-bubble coral">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </span>
+                </div>
+                <div class="metric-figure tnum" style="color: #991B1B;">
+                    +{{ index_data.cpi_variance_pct }}%
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge coral">Uncaptured Lag</span>
+                    <span>Official Reporting Gap</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Primary Visualizations Row -->
+<div class="row g-3 mb-4">
+    <!-- Chart 1: Time Series Index Trend vs Official MoSPI -->
+    <div class="col-lg-8">
+        <div class="white-card h-100">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Real-Time Airfare Index vs. Official MoSPI Transport CPI</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">High-frequency daily time series demonstrating inflation nowcasting capability</div>
+                </div>
+                <span class="swiss-badge slate">14-Day Series</span>
+            </div>
+            <div class="card-body-styled">
+                <div style="height: 320px;">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Dynamic Yield Elasticity (Booking Horizon) -->
+    <div class="col-lg-4">
+        <div class="white-card h-100">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Booking Horizon Elasticity</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">Dynamic yield surge by days to departure</div>
+                </div>
+                <span class="swiss-badge cobalt">Yield Curve</span>
+            </div>
+            <div class="card-body-styled">
+                <div style="height: 320px;">
+                    <canvas id="elasticityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Visualizations Row -->
+<div class="row g-3 mb-4">
+    <!-- Chart 3: Route Price Relatives -->
+    <div class="col-lg-6">
+        <div class="white-card h-100">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Route Price Relatives vs. Base Fare ($P_0 = 100$)</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">DGCA domestic city-pair price dispersion</div>
+                </div>
+                <span class="swiss-badge slate">10 Corridors</span>
+            </div>
+            <div class="card-body-styled">
+                <div style="height: 280px;">
+                    <canvas id="routesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 4: Carrier Pricing Dispersion -->
+    <div class="col-lg-6">
+        <div class="white-card h-100">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Carrier Pricing Distribution</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">Average vs. minimum entry fares across airlines</div>
+                </div>
+                <span class="swiss-badge slate">Fleet Matrix</span>
+            </div>
+            <div class="card-body-styled">
+                <div style="height: 280px;">
+                    <canvas id="airlineChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Econometric Formulations Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="white-card">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Mathematical &amp; Econometric Formulation</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">IMF/ILO Consumer Price Index Manual &bull; Axiomatic compilation standards</div>
+                </div>
+                <span class="swiss-badge cobalt">Axiomatic Economics</span>
+            </div>
+            <div class="card-body-styled">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 rounded border" style="background: #FAFAFA; border-color: #E5E7EB;">
+                            <div class="fw-bold" style="font-size: 0.88rem; color: #111827;">1. Elementary Jevons Index</div>
+                            <div class="swiss-formula-box">I_J = [ ∏ (p_it / p_i0) ] ^ (1/n) × 100</div>
+                            <p style="font-size: 0.8rem; color: #4B5563; margin-bottom: 0;">
+                                Geometric mean of unweighted price relatives. Satisfies both the <b>Time Reversal</b> and <b>Transitivity</b> axioms, eliminating the upward bias of the Carli formula.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 rounded border" style="background: #FAFAFA; border-color: #E5E7EB;">
+                            <div class="fw-bold" style="font-size: 0.88rem; color: #111827;">2. Laspeyres DGCA-Weighted AFI</div>
+                            <div class="swiss-formula-box">I_L = ∑ [ w_i × (p_it / p_i0) ] × 100</div>
+                            <p style="font-size: 0.8rem; color: #4B5563; margin-bottom: 0;">
+                                Nationwide composite index weighted by official <b>DGCA passenger traffic shares</b> (e.g. DEL-BOM: 14.5%, BLR-DEL: 11.8%) across high-density domestic corridors.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 rounded border" style="background: #FAFAFA; border-color: #E5E7EB;">
+                            <div class="fw-bold" style="font-size: 0.88rem; color: #111827;">3. CPI Augmentation &amp; Nowcast</div>
+                            <div class="swiss-formula-box">CPI_Aug = (1 - γ)·CPI_Trans + γ·(I_AFI/100 · Base)</div>
+                            <p style="font-size: 0.8rem; color: #4B5563; margin-bottom: 0;">
+                                Synthesizes high-frequency civil aviation price volatility into MoSPI's lagged monthly transport index ($\gamma = 0.12$), delivering real-time inflation signals.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scraping Pipeline Audit Log Table -->
+<div class="row g-3 mb-2">
+    <div class="col-12">
+        <div class="white-card">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Pipeline Execution Audit (MongoDB)</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">Automated scraping jobs across airline APIs and travel aggregator endpoints</div>
+                </div>
+                <a href="{% url 'fares_table' %}" class="btn-outline-clean btn-sm">
+                    <span>View All Observations</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="clean-fintech-table">
+                    <thead>
+                        <tr>
+                            <th>Job Identifier</th>
+                            <th>Execution Timestamp</th>
+                            <th>Monitored Routes</th>
+                            <th>Fares Ingested</th>
+                            <th>Portals Queried</th>
+                            <th>Latency</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in recent_jobs %}
+                        <tr>
+                            <td><code class="fw-bold" style="color: #111827;">{{ job.job_id }}</code></td>
+                            <td class="tnum" style="color: #4B5563;">{{ job.timestamp|date:"d M Y, H:i:s" }}</td>
+                            <td><span class="swiss-badge slate">{{ job.routes_count }} Corridors</span></td>
+                            <td><span class="swiss-badge mint">+{{ job.records_inserted }} Records</span></td>
+                            <td>
+                                {% for p in job.portals %}
+                                <span class="badge bg-light text-dark border me-1" style="font-size: 0.72rem; font-weight: 500;">{{ p }}</span>
+                                {% endfor %}
+                            </td>
+                            <td class="tnum" style="color: #6B7280;">{{ job.duration_seconds }}s</td>
+                            <td><span class="swiss-badge mint"><i class="fa-solid fa-check me-1"></i>{{ job.status }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No scraping executions logged yet. Use "Run Scraper Pipeline" to ingest records.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+    Chart.defaults.font.family = "'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif";
+    Chart.defaults.color = "#6B7280";
+
+    try {
+        const response = await fetch('/api/chart-data/');
+        const data = await response.json();
+
+        // 1. Time Series Index Trend Chart
+        const ctxTrend = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: data.trend.labels,
+                datasets: [
+                    {
+                        label: 'Real-Time Airfare Index (AFI)',
+                        data: data.trend.afi,
+                        borderColor: '#2563EB', // Cobalt Blue
+                        backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                        fill: true,
+                        tension: 0.25,
+                        pointRadius: 3.5,
+                        pointBackgroundColor: '#2563EB',
+                        pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 1.5,
+                        borderWidth: 2.5
+                    },
+                    {
+                        label: 'Augmented Transport CPI',
+                        data: data.trend.augmented_cpi,
+                        borderColor: '#10B981', // Emerald
+                        backgroundColor: 'transparent',
+                        borderDash: [5, 4],
+                        tension: 0.25,
+                        pointRadius: 2.5,
+                        pointBackgroundColor: '#10B981',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Official MoSPI CPI (Lagged)',
+                        data: data.trend.official_cpi,
+                        borderColor: '#9CA3AF', // Slate Grey
+                        backgroundColor: 'transparent',
+                        tension: 0,
+                        pointRadius: 1.5,
+                        borderWidth: 1.5
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            boxWidth: 10,
+                            boxHeight: 10,
+                            usePointStyle: true,
+                            padding: 16,
+                            font: { size: 11, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#111827',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#F3F4F6', drawBorder: false },
+                        ticks: { font: { size: 11 } }
+                    },
+                    y: {
+                        grid: { color: '#F3F4F6', drawBorder: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 2. Advance Booking Elasticity Chart
+        const ctxElast = document.getElementById('elasticityChart').getContext('2d');
+        new Chart(ctxElast, {
+            type: 'bar',
+            data: {
+                labels: data.elasticity.labels,
+                datasets: [{
+                    label: 'Average Fare (INR)',
+                    data: data.elasticity.fares,
+                    backgroundColor: [
+                        '#EF4444', // Coral (Surge 1d)
+                        '#F59E0B', // Amber (3d)
+                        '#2563EB', // Cobalt (7d)
+                        '#3B82F6', // Light Cobalt (15d)
+                        '#10B981'  // Mint (30d)
+                    ],
+                    borderRadius: 6,
+                    maxBarThickness: 34
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#111827', padding: 10, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } },
+                    y: { grid: { color: '#F3F4F6' }, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+
+        // 3. Route Price Relatives Chart
+        const ctxRoutes = document.getElementById('routesChart').getContext('2d');
+        new Chart(ctxRoutes, {
+            type: 'bar',
+            data: {
+                labels: data.route_summary.labels,
+                datasets: [{
+                    label: 'Price Relative (Base = 100)',
+                    data: data.route_summary.relatives,
+                    backgroundColor: '#2563EB',
+                    borderRadius: 6,
+                    maxBarThickness: 28
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { backgroundColor: '#111827', padding: 10, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } },
+                    y: { grid: { color: '#F3F4F6' }, min: 80, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+
+        // 4. Carrier Pricing Dispersion Chart
+        const ctxAirline = document.getElementById('airlineChart').getContext('2d');
+        new Chart(ctxAirline, {
+            type: 'bar',
+            data: {
+                labels: data.airline_matrix.labels,
+                datasets: [
+                    {
+                        label: 'Average Fare (INR)',
+                        data: data.airline_matrix.avg_fares,
+                        backgroundColor: '#2563EB',
+                        borderRadius: 6,
+                        maxBarThickness: 24
+                    },
+                    {
+                        label: 'Minimum Available Fare (INR)',
+                        data: data.airline_matrix.min_fares,
+                        backgroundColor: '#10B981',
+                        borderRadius: 6,
+                        maxBarThickness: 24
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { size: 11, weight: '600' } }
+                    },
+                    tooltip: { backgroundColor: '#111827', padding: 10, cornerRadius: 8 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } },
+                    y: { grid: { color: '#F3F4F6' }, ticks: { font: { size: 10 } } }
+                }
+            }
+        });
+
+    } catch (err) {
+        console.error("Error loading chart data:", err);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Indian Airfare Price Index &amp; CPI Nowcast{% endblock %} | IndiAFI</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3 CSS (Grid & Utilities) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Cache-busting link to stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css?v=20261128-4.0">
+
+    <!-- Embedded High-Priority Modern Swiss Editorial Fintech CSS (Cache-Proof) -->
+    <style>
+        :root {
+            --bg-canvas: #F8F9FA !important;
+            --bg-surface: #FFFFFF !important;
+            --text-primary: #111827 !important;
+            --text-secondary: #4B5563 !important;
+            --text-muted: #6B7280 !important;
+            --border-light: #E5E7EB !important;
+            --border-subtle: #F3F4F6 !important;
+            --cobalt: #2563EB !important;
+            --cobalt-hover: #1D4ED8 !important;
+            --cobalt-tint: #EFF6FF !important;
+            --mint-bg: #DCFCE7 !important;
+            --mint-text: #15803D !important;
+            --coral-bg: #FEE2E2 !important;
+            --coral-text: #991B1B !important;
+            --sidebar-width: 240px !important;
+        }
+
+        /* Enforce bright Swiss background */
+        html, body {
+            background-color: var(--bg-canvas) !important;
+            color: var(--text-primary) !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            -webkit-font-smoothing: antialiased !important;
+        }
+
+        .tnum {
+            font-variant-numeric: tabular-nums !important;
+            font-feature-settings: 'tnum' !important;
+        }
+
+        /* App Layout Grid */
+        .app-shell {
+            display: flex !important;
+            min-height: 100vh !important;
+            background-color: var(--bg-canvas) !important;
+        }
+
+        /* Modern Swiss Fixed Sidebar */
+        .app-sidebar {
+            width: var(--sidebar-width) !important;
+            min-width: var(--sidebar-width) !important;
+            background: #FFFFFF !important;
+            border-right: 1px solid var(--border-light) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            position: fixed !important;
+            top: 0 !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            z-index: 1000 !important;
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem 1.25rem 1.25rem !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            text-decoration: none !important;
+        }
+
+        .brand-icon-box {
+            width: 38px !important;
+            height: 38px !important;
+            background: var(--cobalt) !important;
+            color: #FFFFFF !important;
+            border-radius: 8px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 1.05rem !important;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25) !important;
+        }
+
+        .brand-name {
+            font-size: 1.15rem !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.03em !important;
+            color: #111827 !important;
+            line-height: 1.15 !important;
+        }
+
+        .brand-tagline {
+            font-size: 0.72rem !important;
+            font-weight: 500 !important;
+            color: var(--text-muted) !important;
+        }
+
+        .sidebar-menu {
+            padding: 1.25rem 0.75rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.35rem !important;
+            flex-grow: 1 !important;
+        }
+
+        .menu-heading {
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.08em !important;
+            color: #9CA3AF !important;
+            padding: 0.5rem 0.75rem 0.25rem !important;
+        }
+
+        .nav-item-link {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            padding: 0.65rem 0.85rem !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            color: #4B5563 !important;
+            border-radius: 8px !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+        }
+
+        .nav-item-link i {
+            font-size: 1rem !important;
+            width: 1.25rem !important;
+            color: #9CA3AF !important;
+            transition: color 0.15s ease !important;
+        }
+
+        .nav-item-link:hover {
+            background: #F9FAFB !important;
+            color: #111827 !important;
+        }
+
+        .nav-item-link:hover i {
+            color: var(--cobalt) !important;
+        }
+
+        .nav-item-link.active {
+            background: var(--cobalt-tint) !important;
+            color: var(--cobalt) !important;
+            font-weight: 700 !important;
+        }
+
+        .nav-item-link.active i {
+            color: var(--cobalt) !important;
+        }
+
+        .sidebar-bottom {
+            padding: 1.25rem !important;
+            border-top: 1px solid var(--border-light) !important;
+            background: #FAFAFA !important;
+        }
+
+        .db-status-pill {
+            background: #FFFFFF !important;
+            border: 1px solid var(--border-light) !important;
+            border-radius: 8px !important;
+            padding: 0.65rem 0.75rem !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.6rem !important;
+        }
+
+        .live-dot {
+            width: 8px !important;
+            height: 8px !important;
+            border-radius: 50% !important;
+            background: #10B981 !important;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
+            display: inline-block !important;
+        }
+
+        /* Main Workspace Content Area */
+        .app-workspace {
+            margin-left: var(--sidebar-width) !important;
+            flex: 1 !important;
+            min-width: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background-color: var(--bg-canvas) !important;
+        }
+
+        /* Top Bar */
+        .workspace-topbar {
+            height: 64px !important;
+            background: #FFFFFF !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0 2rem !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 900 !important;
+        }
+
+        .workspace-body {
+            padding: 2rem 2.25rem !important;
+            flex: 1 !important;
+            background-color: var(--bg-canvas) !important;
+        }
+
+        /* Page Headers */
+        .page-header-block {
+            margin-bottom: 1.75rem !important;
+        }
+
+        .page-headline {
+            font-size: 1.65rem !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.03em !important;
+            color: #111827 !important;
+            margin: 0 0 0.35rem 0 !important;
+        }
+
+        .page-subheadline {
+            font-size: 0.88rem !important;
+            color: #6B7280 !important;
+            margin: 0 !important;
+            max-width: 800px !important;
+        }
+
+        /* Pure White Fintech Cards */
+        .white-card {
+            background: #FFFFFF !important;
+            border: 1px solid var(--border-light) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+            position: relative !important;
+            transition: box-shadow 0.15s ease, border-color 0.15s ease !important;
+        }
+
+        .white-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06) !important;
+            border-color: #D1D5DB !important;
+        }
+
+        .card-header-styled {
+            padding: 1.25rem 1.5rem !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            background: #FFFFFF !important;
+            border-top-left-radius: 12px !important;
+            border-top-right-radius: 12px !important;
+        }
+
+        .card-header-title {
+            font-size: 0.95rem !important;
+            font-weight: 700 !important;
+            color: #111827 !important;
+            margin: 0 !important;
+        }
+
+        .card-body-styled {
+            padding: 1.5rem !important;
+            background: #FFFFFF !important;
+            border-bottom-left-radius: 12px !important;
+            border-bottom-right-radius: 12px !important;
+        }
+
+        /* KPI Metric Cards */
+        .metric-card-content {
+            padding: 1.35rem 1.5rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            height: 100% !important;
+            background: #FFFFFF !important;
+            border-radius: 12px !important;
+        }
+
+        .metric-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            margin-bottom: 0.75rem !important;
+        }
+
+        .metric-tag {
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.06em !important;
+            color: #6B7280 !important;
+        }
+
+        .metric-icon-bubble {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 8px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 0.85rem !important;
+        }
+
+        .metric-icon-bubble.cobalt { background: #EFF6FF !important; color: #2563EB !important; }
+        .metric-icon-bubble.slate { background: #F3F4F6 !important; color: #4B5563 !important; }
+        .metric-icon-bubble.mint { background: #DCFCE7 !important; color: #15803D !important; }
+        .metric-icon-bubble.coral { background: #FEE2E2 !important; color: #991B1B !important; }
+
+        .metric-figure {
+            font-size: 2.15rem !important;
+            font-weight: 800 !important;
+            line-height: 1.15 !important;
+            letter-spacing: -0.03em !important;
+            color: #111827 !important;
+            font-variant-numeric: tabular-nums !important;
+            margin-bottom: 0.45rem !important;
+        }
+
+        .metric-subtext {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            font-size: 0.78rem !important;
+            color: #6B7280 !important;
+        }
+
+        /* Pill Badges */
+        .swiss-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.35rem !important;
+            padding: 0.22rem 0.6rem !important;
+            border-radius: 9999px !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+        }
+
+        .swiss-badge.mint { background: #DCFCE7 !important; color: #15803D !important; }
+        .swiss-badge.coral { background: #FEE2E2 !important; color: #991B1B !important; }
+        .swiss-badge.cobalt { background: #EFF6FF !important; color: #2563EB !important; }
+        .swiss-badge.slate { background: #F3F4F6 !important; color: #4B5563 !important; }
+
+        /* Buttons */
+        .btn-cobalt {
+            background: #2563EB !important;
+            color: #FFFFFF !important;
+            border: 1px solid #2563EB !important;
+            font-weight: 600 !important;
+            font-size: 0.85rem !important;
+            padding: 0.5rem 1.15rem !important;
+            border-radius: 8px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.45rem !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+            box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2) !important;
+        }
+
+        .btn-cobalt:hover {
+            background: #1D4ED8 !important;
+            border-color: #1D4ED8 !important;
+            color: #FFFFFF !important;
+        }
+
+        .btn-outline-clean {
+            background: #FFFFFF !important;
+            color: #374151 !important;
+            border: 1px solid #D1D5DB !important;
+            font-weight: 600 !important;
+            font-size: 0.85rem !important;
+            padding: 0.5rem 1.15rem !important;
+            border-radius: 8px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.45rem !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+        }
+
+        .btn-outline-clean:hover {
+            background: #F9FAFB !important;
+            color: #111827 !important;
+            border-color: #9CA3AF !important;
+        }
+
+        /* Clean Tables */
+        .clean-fintech-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            background: #FFFFFF !important;
+        }
+
+        .clean-fintech-table th {
+            padding: 0.85rem 1.25rem !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            color: #6B7280 !important;
+            background: #F9FAFB !important;
+            border-bottom: 1px solid var(--border-light) !important;
+        }
+
+        .clean-fintech-table td {
+            padding: 0.95rem 1.25rem !important;
+            font-size: 0.85rem !important;
+            color: #111827 !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            vertical-align: middle !important;
+        }
+
+        .clean-fintech-table tbody tr:hover {
+            background: #F9FAFB !important;
+        }
+
+        .clean-fintech-table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        /* Formula Boxes */
+        .swiss-formula-box {
+            background: #F8FAFC !important;
+            border: 1px solid #E2E8F0 !important;
+            border-left: 3px solid #2563EB !important;
+            padding: 0.85rem 1rem !important;
+            border-radius: 6px !important;
+            font-family: Consolas, monospace !important;
+            font-size: 0.85rem !important;
+            color: #1E40AF !important;
+            margin: 0.65rem 0 !important;
+        }
+
+        /* Footer */
+        .workspace-footer {
+            border-top: 1px solid var(--border-light) !important;
+            background: #FFFFFF !important;
+            padding: 1.25rem 2.25rem !important;
+            color: #6B7280 !important;
+            font-size: 0.8rem !important;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Modern Swiss Slim Sidebar -->
+        <aside class="app-sidebar" id="appSidebar">
+            <a href="{% url 'dashboard' %}" class="sidebar-brand">
+                <div class="brand-icon-box">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                    <div class="brand-name">IndiAFI</div>
+                    <div class="brand-tagline">CPI Inflation Nowcasting</div>
+                </div>
+            </a>
+
+            <nav class="sidebar-menu">
+                <div class="menu-heading">Macro Intelligence</div>
+                
+                <a href="{% url 'dashboard' %}" class="nav-item-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Overview</span>
+                </a>
+
+                <a href="{% url 'fares_table' %}" class="nav-item-link {% if request.resolver_match.url_name == 'fares_table' %}active{% endif %}">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Scraped Fares</span>
+                </a>
+
+                <a href="{% url 'simulator' %}" class="nav-item-link {% if request.resolver_match.url_name == 'simulator' %}active{% endif %}">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Index Simulator</span>
+                </a>
+
+                <div class="menu-heading mt-3">Actions &amp; Data</div>
+
+                <a href="javascript:void(0);" id="btnSidebarScrape" class="nav-item-link">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>Run Scraper</span>
+                </a>
+
+                <a href="{% url 'export_csv' %}" class="nav-item-link">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Export CSV</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="db-status-pill">
+                    <span class="live-dot"></span>
+                    <div class="text-truncate">
+                        <div class="fw-bold" style="font-size: 0.78rem; color: #111827;">
+                            {{ db_info.label|default:"MongoDB Connected" }}
+                        </div>
+                        <div style="font-size: 0.7rem; color: #6B7280;">10 DGCA Domestic Corridors</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="app-workspace">
+            <!-- Top Bar -->
+            <div class="workspace-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="swiss-badge slate">
+                        <i class="fa-solid fa-graduation-cap text-muted"></i>
+                        <span>Course INT253 &bull; Smart Automation</span>
+                    </span>
+                    <span class="swiss-badge slate d-none d-md-inline-flex">
+                        <i class="fa-regular fa-clock text-muted"></i>
+                        <span class="tnum">{{ current_time|default:"Real-Time Stream" }}</span>
+                    </span>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button id="btnTopScrape" class="btn-cobalt">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Run Scraper Pipeline</span>
+                    </button>
+                    <a href="{% url 'export_csv' %}" class="btn-outline-clean">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Export CSV</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Page Content Body -->
+            <div class="workspace-body">
+                {% block content %}{% endblock %}
+            </div>
+
+            <!-- Footer -->
+            <footer class="workspace-footer">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong>IndiAFI:</strong> Automated Airfare Price Index for CPI Augmentation &bull; Ministry of Statistics &amp; Programme Implementation (MoSPI)
+                    </div>
+                    <div>
+                        Powered by <b>Django 6.1</b> &amp; <b>MongoDB 8.2</b> &bull; Continuous Assessment 3 (CA3)
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Pipeline Trigger Script -->
+    <script>
+        async function executeScraperTrigger(btn) {
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Ingesting...';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const res = await fetch('/api/trigger-scrape/', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    alert('Scraping Complete!\n\n' + data.message + '\nExecution Latency: ' + data.job.duration + 's');
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                alert('Scraper execution network error: ' + err);
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.style.pointerEvents = 'auto';
+            }
+        }
+
+        document.getElementById('btnTopScrape')?.addEventListener('click', function() {
+            executeScraperTrigger(this);
+        });
+
+        document.getElementById('btnSidebarScrape')?.addEventListener('click', function() {
+            executeScraperTrigger(this);
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

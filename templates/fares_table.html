@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Scraped Flight Observations | IndiAFI{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-block d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+        <h1 class="page-headline">MongoDB Scraped Observations</h1>
+        <p class="page-subheadline">
+            Raw civil aviation fare observations ingested into MongoDB collection <code>scraped_fares</code> across domestic city-pair corridors.
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="swiss-badge cobalt">
+            <span class="tnum fw-bold">{{ fares|length }}</span> of <span class="tnum fw-bold">{{ total_count }}</span> Records
+        </span>
+        <a href="{% url 'export_csv' %}" class="btn-outline-clean btn-sm">
+            <i class="fa-solid fa-download"></i>
+            <span>Export CSV</span>
+        </a>
+    </div>
+</div>
+
+<!-- Refined Fintech Filter Card -->
+<div class="white-card mb-4">
+    <div class="p-3">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #6B7280; margin-bottom: 0.25rem;">Route Corridor</label>
+                <select name="route" class="form-select form-select-sm" style="border-color: #D1D5DB; font-size: 0.85rem;">
+                    <option value="">All Domestic Corridors</option>
+                    {% for r in routes %}
+                    <option value="{{ r.route_code }}" {% if selected_route == r.route_code %}selected{% endif %}>
+                        {{ r.route_code }} ({{ r.origin_city }} &rarr; {{ r.destination_city }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #6B7280; margin-bottom: 0.25rem;">Carrier / Airline</label>
+                <select name="airline" class="form-select form-select-sm" style="border-color: #D1D5DB; font-size: 0.85rem;">
+                    <option value="">All Airlines</option>
+                    {% for a in airlines %}
+                    <option value="{{ a }}" {% if selected_airline == a %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #6B7280; margin-bottom: 0.25rem;">Booking Portal / Source</label>
+                <select name="portal" class="form-select form-select-sm" style="border-color: #D1D5DB; font-size: 0.85rem;">
+                    <option value="">All Sources &amp; OTAs</option>
+                    {% for p in portals %}
+                    <option value="{{ p }}" {% if selected_portal == p %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-cobalt w-100 justify-content-center">
+                    <i class="fa-solid fa-filter"></i>
+                    <span>Apply Filters</span>
+                </button>
+                <a href="{% url 'fares_table' %}" class="btn-outline-clean">
+                    <span>Reset</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- White Fintech Table Card -->
+<div class="white-card">
+    <div class="table-responsive">
+        <table class="clean-fintech-table">
+            <thead>
+                <tr>
+                    <th>Flight No.</th>
+                    <th>Carrier</th>
+                    <th>Corridor</th>
+                    <th>Departure Date</th>
+                    <th>Schedule</th>
+                    <th>Booking Window</th>
+                    <th class="text-end">Base Fare</th>
+                    <th class="text-end">Taxes &amp; Fees</th>
+                    <th class="text-end">Total Fare</th>
+                    <th>Source Portal</th>
+                    <th>Ingested At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in fares %}
+                <tr>
+                    <td><code class="fw-bold" style="color: #111827;">{{ f.flight_number }}</code></td>
+                    <td>
+                        <span class="fw-semibold" style="color: #111827;">{{ f.airline }}</span>
+                    </td>
+                    <td>
+                        <span class="swiss-badge slate">{{ f.route_code }}</span>
+                        <span class="text-muted ms-1" style="font-size: 0.75rem;">{{ f.origin }}&rarr;{{ f.destination }}</span>
+                    </td>
+                    <td class="tnum" style="color: #374151;">{{ f.departure_date }}</td>
+                    <td class="tnum text-muted" style="font-size: 0.8rem;">{{ f.departure_time }} &ndash; {{ f.arrival_time }}</td>
+                    <td>
+                        <span class="swiss-badge {% if f.advance_days == 1 %}coral{% elif f.advance_days == 3 %}coral{% elif f.advance_days == 30 %}mint{% else %}cobalt{% endif %}">
+                            {{ f.advance_days }}d Prior
+                        </span>
+                    </td>
+                    <td class="text-end tnum text-secondary">&inr;{{ f.base_fare }}</td>
+                    <td class="text-end tnum text-muted" style="font-size: 0.78rem;">&inr;{{ f.taxes_fees }}</td>
+                    <td class="text-end tnum fw-bold text-dark" style="font-size: 0.95rem;">&inr;{{ f.total_fare }}</td>
+                    <td>
+                        <span class="badge bg-light text-dark border" style="font-size: 0.72rem; font-weight: 500;">
+                            {{ f.source_portal }}
+                        </span>
+                    </td>
+                    <td class="tnum text-muted" style="font-size: 0.75rem;">{{ f.scraped_at|date:"d M, H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-magnifying-glass mb-2" style="font-size: 1.5rem; color: #9CA3AF;"></i>
+                        <div>No flight observations match the selected criteria.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

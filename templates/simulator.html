@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Index Sensitivity Simulator | IndiAFI{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header-block d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+        <h1 class="page-headline">Econometric Index Simulator &amp; Sensitivity Analysis</h1>
+        <p class="page-subheadline">
+            Interactive sensitivity workbench: adjust DGCA passenger traffic route weights and advance booking horizons to evaluate the mathematical response of the Airfare Price Index and CPI Augmentation model.
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <button id="btnResetWeights" class="btn-outline-clean btn-sm">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            <span>Reset Baseline Weights</span>
+        </button>
+        <button id="btnCalculateSimulation" class="btn-cobalt btn-sm">
+            <i class="fa-solid fa-calculator"></i>
+            <span>Compute Simulation</span>
+        </button>
+    </div>
+</div>
+
+<!-- Dynamic Simulation Metric Banner -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Simulated Airfare Index (AFI)</span>
+                    <span class="metric-icon-bubble cobalt"><i class="fa-solid fa-chart-line"></i></span>
+                </div>
+                <div id="simAfi" class="metric-figure tnum text-primary">
+                    {{ current_index.recommended_afi }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge cobalt">Laspeyres Composite</span>
+                    <span>Base Period = 100</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Simulated Augmented CPI</span>
+                    <span class="metric-icon-bubble mint"><i class="fa-solid fa-bolt"></i></span>
+                </div>
+                <div id="simAugCpi" class="metric-figure tnum" style="color: #15803D;">
+                    {{ current_index.augmented_cpi_transport }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge mint">Transport Sub-Index</span>
+                    <span>Real-Time Synthesis</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Augmentation Gap Delta</span>
+                    <span class="metric-icon-bubble coral"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                </div>
+                <div id="simDelta" class="metric-figure tnum" style="color: #991B1B;">
+                    +{{ current_index.cpi_augmentation_delta }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge coral">Point Spread</span>
+                    <span>Variance vs. MoSPI</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="white-card h-100">
+            <div class="metric-card-content">
+                <div class="metric-header">
+                    <span class="metric-tag">Elementary Jevons Index</span>
+                    <span class="metric-icon-bubble slate"><i class="fa-solid fa-square-root-variable"></i></span>
+                </div>
+                <div id="simJevons" class="metric-figure tnum" style="color: #4B5563;">
+                    {{ current_index.aggregate_jevons }}
+                </div>
+                <div class="metric-subtext">
+                    <span class="swiss-badge slate">Geometric Mean ($I_J$)</span>
+                    <span>Unweighted Benchmark</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Simulation Controls Row -->
+<div class="row g-3 mb-4">
+    <!-- Left Column: Route Weight Sliders -->
+    <div class="col-lg-7">
+        <div class="white-card h-100">
+            <div class="card-header-styled">
+                <div>
+                    <h3 class="card-header-title">Route Basket Weight Allocation ($w_i$)</h3>
+                    <div style="font-size: 0.78rem; color: #6B7280;">Calibrated from DGCA domestic passenger traffic market share reports</div>
+                </div>
+                <span id="weightTotalBadge" class="swiss-badge mint fw-bold">Total Weight: 100%</span>
+            </div>
+            <div class="card-body-styled">
+                <div class="row g-3" id="slidersContainer">
+                    {% for r in routes %}
+                    <div class="col-md-6">
+                        <div class="p-3 rounded border" style="background: #FAFAFA; border-color: #E5E7EB;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold" style="font-size: 0.85rem; color: #111827;">{{ r.route_code }}</span>
+                                <span class="swiss-badge slate weight-val-display fw-bold tnum" id="val_{{ r.route_code }}">
+                                    {% widthratio r.dgca_weight 1 100 %}%
+                                </span>
+                            </div>
+                            <div class="mb-2" style="font-size: 0.75rem; color: #6B7280;">
+                                {{ r.origin_city }} &harr; {{ r.destination_city }}
+                            </div>
+                            <input type="range" class="form-range route-slider"
+                                   id="slider_{{ r.route_code }}"
+                                   data-route="{{ r.route_code }}"
+                                   data-default="{{ r.dgca_weight }}"
+                                   min="0.01" max="0.40" step="0.005"
+                                   value="{{ r.dgca_weight }}">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Horizon Filter & Checkpoint -->
+    <div class="col-lg-5">
+        <div class="white-card h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="card-header-styled">
+                    <div>
+                        <h3 class="card-header-title">Horizon &amp; Policy Parameters</h3>
+                        <div style="font-size: 0.78rem; color: #6B7280;">Isolate dynamic pricing effects by booking window</div>
+                    </div>
+                    <span class="swiss-badge slate">Filter</span>
+                </div>
+                <div class="card-body-styled">
+                    <label class="form-label" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: #6B7280; margin-bottom: 0.25rem;">Advance Booking Horizon</label>
+                    <select id="selAdvanceWindow" class="form-select mb-4" style="border-color: #D1D5DB; font-size: 0.85rem;">
+                        <option value="">All Horizons (Composite Passenger Basket)</option>
+                        <option value="1">1 Day Prior &bull; Last-Minute / Emergency Surge</option>
+                        <option value="3">3 Days Prior &bull; Short-Notice Business Horizon</option>
+                        <option value="7">7 Days Prior &bull; Weekly Standard Window</option>
+                        <option value="15">15 Days Prior &bull; Planned Travel Horizon</option>
+                        <option value="30">30 Days Prior &bull; Leisure Advance Horizon</option>
+                    </select>
+
+                    <div class="p-3 rounded border" style="background: #FAFAFA; border-color: #E5E7EB;">
+                        <div class="fw-bold mb-2" style="font-size: 0.82rem; color: #111827;">
+                            <i class="fa-solid fa-building-columns text-primary me-1"></i>Institutional Econometric Checkpoint
+                        </div>
+                        <ul class="ps-3 mb-0" style="font-size: 0.78rem; color: #4B5563; line-height: 1.6;">
+                            <li class="mb-1"><b>Laspeyres Justification:</b> In high-frequency scraping, real-time passenger counts ($q_t$) are proprietary airline secrets, making fixed-base DGCA weights ($w_0$) methodologically necessary.</li>
+                            <li class="mb-1"><b>Axiomatic Robustness:</b> The elementary Jevons index satisfies both Time Reversal and Transitivity, unlike the Carli arithmetic index which drifts upward.</li>
+                            <li><b>Monetary Policy Value:</b> Augmenting the transport CPI sub-index gives the Reserve Bank of India (RBI) an immediate early warning of cost-push pressures.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-top" style="border-color: #E5E7EB !important;">
+                <button id="btnRunRecalc" class="btn-cobalt w-100 justify-content-center py-2">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Apply Parameters &amp; Recalculate Index</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const sliders = document.querySelectorAll('.route-slider');
+    const totalBadge = document.getElementById('weightTotalBadge');
+
+    function updateTotalWeight() {
+        let sum = 0;
+        sliders.forEach(s => {
+            const val = parseFloat(s.value);
+            sum += val;
+            const rcode = s.getAttribute('data-route');
+            document.getElementById('val_' + rcode).innerText = (val * 100).toFixed(1) + '%';
+        });
+        totalBadge.innerText = 'Total Weight: ' + (sum * 100).toFixed(1) + '%';
+        if (Math.abs(sum - 1.0) > 0.05) {
+            totalBadge.className = 'swiss-badge coral fw-bold';
+        } else {
+            totalBadge.className = 'swiss-badge mint fw-bold';
+        }
+    }
+
+    sliders.forEach(s => s.addEventListener('input', updateTotalWeight));
+
+    // Reset button
+    document.getElementById('btnResetWeights').addEventListener('click', function() {
+        sliders.forEach(s => {
+            s.value = s.getAttribute('data-default');
+        });
+        updateTotalWeight();
+    });
+
+    // Execute Recalculation Simulation
+    async function executeSimulation() {
+        const weights = {};
+        sliders.forEach(s => {
+            weights[s.getAttribute('data-route')] = parseFloat(s.value);
+        });
+
+        const adv = document.getElementById('selAdvanceWindow').value;
+        const payload = {
+            weights: weights,
+            advance_days: adv ? parseInt(adv) : null
+        };
+
+        const btn = document.getElementById('btnRunRecalc');
+        const origText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Recalculating...';
+        btn.style.pointerEvents = 'none';
+
+        try {
+            const res = await fetch('/api/simulate-index/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const resData = await res.json();
+            if (resData.status === 'success') {
+                const d = resData.data;
+                document.getElementById('simAfi').innerText = d.recommended_afi;
+                document.getElementById('simAugCpi').innerText = d.augmented_cpi_transport;
+                document.getElementById('simDelta').innerText = (d.cpi_augmentation_delta > 0 ? '+' : '') + d.cpi_augmentation_delta;
+                document.getElementById('simJevons').innerText = d.aggregate_jevons;
+            } else {
+                alert('Simulation calculation failed: ' + resData.message);
+            }
+        } catch (err) {
+            alert('Request error: ' + err);
+        } finally {
+            btn.innerHTML = origText;
+            btn.style.pointerEvents = 'auto';
+        }
+    }
+
+    document.getElementById('btnRunRecalc').addEventListener('click', executeSimulation);
+    document.getElementById('btnCalculateSimulation').addEventListener('click', executeSimulation);
+});
+</script>
+{% endblock %}

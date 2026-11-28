@@ -1,0 +1,575 @@
+/* ==========================================================================
+   Modern Swiss Editorial Fintech Dashboard Design System
+   IndiAFI - Indian Airfare Price Index & CPI Augmentation Platform
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Surface & Canvas Palette */
+  --bg-canvas: #F7F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F4F8;
+  --bg-hover: #F8FAFD;
+  
+  /* Typography Palette */
+  --text-primary: #1E232E;
+  --text-secondary: #586474;
+  --text-muted: #8E9BAA;
+  --text-subtle: #B0BCC9;
+
+  /* Borders & Dividers */
+  --border-light: #ECEEF2;
+  --border-medium: #DDE1E8;
+  --border-focus: #315EFB;
+
+  /* Brand & Status Accents (Swiss Fintech) */
+  --cobalt: #315EFB;
+  --cobalt-hover: #214ED6;
+  --cobalt-surface: #EEF3FF;
+  
+  --mint-bg: #DDF5E8;
+  --mint-text: #0E7048;
+  --mint-border: #BAE7CD;
+  
+  --coral-bg: #FDE8E8;
+  --coral-text: #C81E1E;
+  --coral-border: #F8B4B4;
+
+  --lavender-bg: #F2EEFF;
+  --lavender-text: #613DC1;
+  --lavender-border: #DDD6FE;
+
+  --amber-bg: #FEF3C7;
+  --amber-text: #92400E;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.02);
+  --shadow-card-hover: 0 4px 12px rgba(16, 24, 40, 0.06), 0 2px 4px rgba(16, 24, 40, 0.03);
+  --shadow-dropdown: 0 10px 25px -5px rgba(16, 24, 40, 0.08), 0 8px 10px -6px rgba(16, 24, 40, 0.03);
+
+  /* Dimensions */
+  --sidebar-width: 256px;
+  --topbar-height: 64px;
+}
+
+/* Base Reset & Typography */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Numerals formatting for institutional fintech */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.01em;
+}
+
+/* App Shell Layout */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Slim Modern Sidebar */
+.app-sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+  transition: transform 0.25s ease;
+}
+
+.sidebar-header {
+  padding: 1.5rem 1.35rem 1.25rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--cobalt);
+  color: #FFFFFF;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 2px 6px rgba(49, 94, 251, 0.3);
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.sidebar-nav {
+  padding: 1.25rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex-grow: 1;
+}
+
+.nav-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.6rem 0.75rem 0.3rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.15s ease-in-out;
+}
+
+.sidebar-link i {
+  font-size: 1rem;
+  width: 1.25rem;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.sidebar-link:hover i {
+  color: var(--cobalt);
+}
+
+.sidebar-link.active {
+  color: var(--cobalt);
+  background: var(--cobalt-surface);
+  font-weight: 700;
+}
+
+.sidebar-link.active i {
+  color: var(--cobalt);
+}
+
+.sidebar-footer {
+  padding: 1.15rem 1.25rem;
+  border-top: 1px solid var(--border-light);
+  background: #FCFDFE;
+}
+
+/* System Pulse Badge in Sidebar */
+.system-status-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  display: inline-block;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.status-dot.atlas {
+  background: #10B981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+/* Main Content Area */
+.app-main {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Top Action Header */
+.app-topbar {
+  height: var(--topbar-height);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+.page-container {
+  padding: 2rem 2.25rem;
+  flex: 1;
+}
+
+/* Editorial Page Title Header */
+.page-header {
+  margin-bottom: 1.75rem;
+}
+
+.page-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.page-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 760px;
+}
+
+/* Pure White Fintech Cards */
+.fintech-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  position: relative;
+}
+
+.fintech-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border-medium);
+}
+
+.fintech-card-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fintech-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.fintech-card-body {
+  padding: 1.5rem;
+}
+
+/* Minimalist Swiss KPI Metric Cards */
+.kpi-card {
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.kpi-icon-pill {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.kpi-icon-pill.cobalt { background: var(--cobalt-surface); color: var(--cobalt); }
+.kpi-icon-pill.mint { background: var(--mint-bg); color: var(--mint-text); }
+.kpi-icon-pill.coral { background: var(--coral-bg); color: var(--coral-text); }
+.kpi-icon-pill.lavender { background: var(--lavender-bg); color: var(--lavender-text); }
+.kpi-icon-pill.amber { background: var(--amber-bg); color: var(--amber-text); }
+
+.kpi-value {
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.45rem;
+}
+
+.kpi-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Badges & Indicator Pills */
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pill-badge.mint {
+  background: var(--mint-bg);
+  color: var(--mint-text);
+}
+
+.pill-badge.coral {
+  background: var(--coral-bg);
+  color: var(--coral-text);
+}
+
+.pill-badge.cobalt {
+  background: var(--cobalt-surface);
+  color: var(--cobalt);
+}
+
+.pill-badge.neutral {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+/* Swiss Buttons */
+.btn-swiss-primary {
+  background: var(--cobalt);
+  color: #FFFFFF;
+  border: 1px solid var(--cobalt);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.52rem 1.15rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(49, 94, 251, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.btn-swiss-primary:hover {
+  background: var(--cobalt-hover);
+  border-color: var(--cobalt-hover);
+  color: #FFFFFF;
+}
+
+.btn-swiss-secondary {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-medium);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.52rem 1.15rem;
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.btn-swiss-secondary:hover {
+  background: var(--bg-hover);
+  border-color: #CBD5E1;
+  color: var(--text-primary);
+}
+
+/* Institutional Tables */
+.fintech-table-container {
+  overflow-x: auto;
+}
+
+.fintech-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.fintech-table th {
+  padding: 0.85rem 1.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: #FAFBFC;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.fintech-table td {
+  padding: 0.95rem 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.fintech-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.fintech-table tbody tr:hover {
+  background: #F9FAFC;
+}
+
+.fintech-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Form Controls & Filter Selects */
+.fintech-input, .fintech-select {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fintech-input:focus, .fintech-select:focus {
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px rgba(49, 94, 251, 0.12);
+}
+
+/* Custom Sensitivity Slider */
+.fintech-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E2E8F0;
+  outline: none;
+  transition: background 0.15s ease;
+}
+
+.fintech-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cobalt);
+  cursor: pointer;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 4px rgba(49, 94, 251, 0.3);
+  transition: transform 0.1s ease;
+}
+
+.fintech-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+/* Institutional Formula Box */
+.editorial-formula-box {
+  background: #F8FAFD;
+  border: 1px solid #E2E8F0;
+  border-left: 3px solid var(--cobalt);
+  padding: 0.85rem 1.15rem;
+  border-radius: 6px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.86rem;
+  color: #1E3A8A;
+  margin: 0.75rem 0;
+}
+
+/* Footer */
+.app-footer {
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  padding: 1.25rem 2.25rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+  }
+  .app-sidebar.show {
+    transform: translateX(0);
+  }
+  .app-main {
+    margin-left: 0;
+  }
+  .page-container {
+    padding: 1.5rem 1rem;
+  }
+  .app-topbar {
+    padding: 0 1rem;
+  }
+}
