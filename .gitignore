@@ -7,8 +7,11 @@ __pycache__/
 # Database Local Storage & Binary Journals
 data/mongodb/
 data/
+# Django & Vercel Build Artifacts
 db.sqlite3
 db.sqlite3-journal
+staticfiles/
+.vercel/
 
 # Environment & Secrets
 .env
