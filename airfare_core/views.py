@@ -30,20 +30,17 @@ def get_dashboard_context():
     Assembles real-time analytics data from MongoDB for dashboard rendering.
     Auto-initializes seed data on fresh deployments (e.g. MongoDB Atlas).
     """
-    try:
-        seed_routes_if_empty()
-        seed_cpi_benchmarks_if_empty()
+    seed_routes_if_empty()
+    seed_cpi_benchmarks_if_empty()
 
+    fares_count = AirfareRepository.get_fares_count()
+    if fares_count == 0:
+        scraper = AirfareScraperPipeline()
+        scraper.run_pipeline(job_tag="cloud_auto_seed")
+        calc = AirfareIndexCalculator()
+        calc.seed_historical_index_trend(days=14)
+        calc.generate_and_save_daily_index()
         fares_count = AirfareRepository.get_fares_count()
-        if fares_count == 0:
-            scraper = AirfareScraperPipeline()
-            scraper.run_pipeline(job_tag="cloud_auto_seed")
-            calc = AirfareIndexCalculator()
-            calc.seed_historical_index_trend(days=14)
-            calc.generate_and_save_daily_index()
-            fares_count = AirfareRepository.get_fares_count()
-    except Exception:
-        fares_count = 0
 
     calc = AirfareIndexCalculator()
     latest_index = calc.compute_all_indices()

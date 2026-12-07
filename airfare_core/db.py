@@ -76,8 +76,8 @@ def get_db():
             db_name = os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
 
         client_kwargs = {
-            "serverSelectionTimeoutMS": 8000,
-            "connectTimeoutMS": 10000,
+            "serverSelectionTimeoutMS": 4000,
+            "connectTimeoutMS": 6000,
             "socketTimeoutMS": 15000,
             "retryWrites": True,
         }
