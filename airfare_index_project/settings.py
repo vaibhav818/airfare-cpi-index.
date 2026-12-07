@@ -141,8 +141,21 @@ STORAGES = {
     },
 }
 
-# MongoDB Configuration (Supports local MongoDB & MongoDB Atlas Cloud)
-MONGODB_URI = os.environ.get('MONGODB_URI', 'mongodb://127.0.0.1:27017/')
+# MongoDB Configuration (Supports local MongoDB, Atlas & Vercel Marketplace prefixes)
+MONGODB_URI = next(
+    (
+        os.environ.get(key)
+        for key in (
+            'MONGODB_URI',
+            'STORAGE_MONGODB_URI',
+            'STORAGE_URL',
+            'MONGO_URI',
+            'MONGO_URL',
+        )
+        if os.environ.get(key)
+    ),
+    'mongodb://127.0.0.1:27017/',
+)
 MONGODB_NAME = os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
 
 

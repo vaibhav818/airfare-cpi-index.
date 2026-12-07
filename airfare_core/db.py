@@ -3,12 +3,36 @@ MongoDB Database Access Layer for Airfare CPI Augmentation Project
 Provides connection handling, index management, and CRUD helpers.
 """
 
+import os
 import datetime
 from django.conf import settings
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
 _client = None
 _db = None
+
+_MONGO_ENV_KEYS = (
+    'MONGODB_URI',
+    'STORAGE_MONGODB_URI',
+    'STORAGE_URL',
+    'MONGO_URI',
+    'MONGO_URL',
+)
+
+
+def get_mongodb_uri():
+    """Resolves MongoDB connection string from Django settings or environment variables."""
+    try:
+        uri = getattr(settings, 'MONGODB_URI', None)
+        if uri:
+            return uri
+    except Exception:
+        pass
+    for key in _MONGO_ENV_KEYS:
+        val = os.environ.get(key)
+        if val:
+            return val
+    return 'mongodb://127.0.0.1:27017/'
 
 
 def get_db():
@@ -17,12 +41,10 @@ def get_db():
     """
     global _client, _db
     if _db is None:
+        uri = get_mongodb_uri()
         try:
-            uri = getattr(settings, 'MONGODB_URI', 'mongodb://127.0.0.1:27017/')
-            db_name = getattr(settings, 'MONGODB_NAME', 'airfare_cpi_db')
+            db_name = getattr(settings, 'MONGODB_NAME', None) or os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
         except Exception:
-            import os
-            uri = os.environ.get('MONGODB_URI', 'mongodb://127.0.0.1:27017/')
             db_name = os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
         
         # Configure client with Atlas & Local connection resiliency
@@ -44,7 +66,7 @@ def get_db_info():
     """
     try:
         db = get_db()
-        uri = getattr(settings, 'MONGODB_URI', 'mongodb://127.0.0.1:27017/')
+        uri = get_mongodb_uri()
         is_atlas = 'mongodb+srv://' in uri or 'mongodb.net' in uri
         version = _client.server_info().get('version', '8.x') if _client else 'Connected'
         return {
