@@ -5,14 +5,24 @@ Django Views and REST-style JSON API endpoints for Airfare CPI Augmentation Syst
 import json
 import csv
 import datetime
+import logging
+from html import escape
 from django.shortcuts import render
 from django.http import JsonResponse, HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from .db import get_db, seed_routes_if_empty, seed_cpi_benchmarks_if_empty, get_db_info
+from .db import (
+    get_db,
+    get_detected_mongo_env_keys,
+    seed_routes_if_empty,
+    seed_cpi_benchmarks_if_empty,
+    get_db_info,
+)
 from .models import AirfareRepository
 from .scraper import AirfareScraperPipeline
 from .index_calculator import AirfareIndexCalculator
+
+logger = logging.getLogger(__name__)
 
 
 def get_dashboard_context():
@@ -62,8 +72,51 @@ def get_dashboard_context():
 
 def dashboard_view(request):
     """Main executive intelligence dashboard."""
-    ctx = get_dashboard_context()
-    return render(request, "dashboard.html", ctx)
+    try:
+        ctx = get_dashboard_context()
+        return render(request, "dashboard.html", ctx)
+    except Exception as exc:
+        logger.exception("Dashboard rendering failed")
+        env_keys = ", ".join(get_detected_mongo_env_keys()) or "None detected"
+        err_name = escape(type(exc).__name__)
+        err_msg = escape(str(exc))
+        html = (
+            "<!doctype html><html><head><title>IndiAFI Configuration Notice</title>"
+            "<style>body{font-family:system-ui,sans-serif;background:#F8F9FA;color:#111827;padding:40px;}"
+            ".card{max-width:760px;margin:0 auto;background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:28px;}"
+            "code{background:#F3F4F6;padding:2px 6px;border-radius:4px;font-size:13px;}</style></head><body>"
+            "<div class='card'><h2>Database Connection Unavailable</h2>"
+            "<p>IndiAFI could not connect to MongoDB. Verify your Vercel Environment Variables and Atlas Network Access (<code>0.0.0.0/0</code>).</p>"
+            f"<p><strong>Detected MongoDB env keys:</strong> <code>{escape(env_keys)}</code></p>"
+            f"<p><strong>Error:</strong> <code>{err_name}: {err_msg}</code></p>"
+            "</div></body></html>"
+        )
+        return HttpResponse(html, status=500)
+
+
+def health_check_view(request):
+    """Lightweight diagnostic endpoint reporting MongoDB connectivity without exposing secrets."""
+    env_keys = get_detected_mongo_env_keys()
+    try:
+        db = get_db()
+        db.command("ping")
+        info = get_db_info()
+        return JsonResponse({
+            "status": "ok",
+            "db_connected": True,
+            "db_label": info.get("label"),
+            "db_name": info.get("db_name"),
+            "detected_mongo_env_keys": env_keys,
+        })
+    except Exception as exc:
+        logger.exception("Health check failed")
+        return JsonResponse({
+            "status": "error",
+            "db_connected": False,
+            "detected_mongo_env_keys": env_keys,
+            "error_type": type(exc).__name__,
+            "error_message": str(exc),
+        }, status=500)
 
 
 def fares_table_view(request):

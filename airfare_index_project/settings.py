@@ -142,21 +142,53 @@ STORAGES = {
 }
 
 # MongoDB Configuration (Supports local MongoDB, Atlas & Vercel Marketplace prefixes)
+_MONGO_ENV_KEYS = (
+    'MONGODB_URI',
+    'STORAGE_MONGODB_URI',
+    'STORAGE_MONGODB_URL',
+    'STORAGE_URL',
+    'STORAGE_URI',
+    'MONGO_URI',
+    'MONGO_URL',
+    'DATABASE_URL',
+)
 MONGODB_URI = next(
     (
         os.environ.get(key)
-        for key in (
-            'MONGODB_URI',
-            'STORAGE_MONGODB_URI',
-            'STORAGE_URL',
-            'MONGO_URI',
-            'MONGO_URL',
-        )
-        if os.environ.get(key)
+        for key in _MONGO_ENV_KEYS
+        if os.environ.get(key, '').startswith(('mongodb+srv://', 'mongodb://'))
     ),
-    'mongodb://127.0.0.1:27017/',
+    next(
+        (
+            val
+            for val in os.environ.values()
+            if val.startswith(('mongodb+srv://', 'mongodb://'))
+        ),
+        'mongodb://127.0.0.1:27017/',
+    ),
 )
 MONGODB_NAME = os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'INFO',
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}
 
 
 # Email

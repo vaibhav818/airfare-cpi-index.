@@ -8,30 +8,58 @@ import datetime
 from django.conf import settings
 from pymongo import MongoClient, ASCENDING, DESCENDING
 
+try:
+    import certifi
+except ImportError:
+    certifi = None
+
 _client = None
 _db = None
 
 _MONGO_ENV_KEYS = (
     'MONGODB_URI',
     'STORAGE_MONGODB_URI',
+    'STORAGE_MONGODB_URL',
     'STORAGE_URL',
+    'STORAGE_URI',
     'MONGO_URI',
     'MONGO_URL',
+    'DATABASE_URL',
 )
+
+
+def get_detected_mongo_env_keys():
+    """Returns names (never values) of environment variables containing a MongoDB URI."""
+    keys = []
+    for k, v in os.environ.items():
+        if not v:
+            continue
+        if k in _MONGO_ENV_KEYS or v.startswith(('mongodb+srv://', 'mongodb://')):
+            keys.append(k)
+    return sorted(set(keys))
 
 
 def get_mongodb_uri():
     """Resolves MongoDB connection string from Django settings or environment variables."""
     try:
         uri = getattr(settings, 'MONGODB_URI', None)
-        if uri:
+        if uri and uri != 'mongodb://127.0.0.1:27017/':
             return uri
     except Exception:
         pass
     for key in _MONGO_ENV_KEYS:
         val = os.environ.get(key)
-        if val:
+        if val and val.startswith(('mongodb+srv://', 'mongodb://')):
             return val
+    for _, val in os.environ.items():
+        if val and val.startswith(('mongodb+srv://', 'mongodb://')):
+            return val
+    try:
+        uri = getattr(settings, 'MONGODB_URI', None)
+        if uri:
+            return uri
+    except Exception:
+        pass
     return 'mongodb://127.0.0.1:27017/'
 
 
@@ -46,15 +74,19 @@ def get_db():
             db_name = getattr(settings, 'MONGODB_NAME', None) or os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
         except Exception:
             db_name = os.environ.get('MONGODB_NAME', 'airfare_cpi_db')
-        
+
+        client_kwargs = {
+            "serverSelectionTimeoutMS": 8000,
+            "connectTimeoutMS": 10000,
+            "socketTimeoutMS": 15000,
+            "retryWrites": True,
+        }
+        is_tls = uri.startswith('mongodb+srv://') or 'mongodb.net' in uri or 'tls=true' in uri.lower()
+        if is_tls and certifi is not None:
+            client_kwargs["tlsCAFile"] = certifi.where()
+
         # Configure client with Atlas & Local connection resiliency
-        _client = MongoClient(
-            uri,
-            serverSelectionTimeoutMS=8000,
-            connectTimeoutMS=10000,
-            socketTimeoutMS=15000,
-            retryWrites=True
-        )
+        _client = MongoClient(uri, **client_kwargs)
         _db = _client[db_name]
         init_indexes(_db)
     return _db
